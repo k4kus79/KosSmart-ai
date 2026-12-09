@@ -685,7 +685,7 @@ async function handleApi(req, res, urlObj) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
 
@@ -710,13 +710,18 @@ const server = http.createServer(async (req, res) => {
 
   res.writeHead(404);
   res.end('Halaman tidak ditemukan');
-});
+}
 
-server.listen(PORT, '127.0.0.1', () => {
-  loadState();
-  loadSettings();
-  console.log(`\n==================================================`);
-  console.log(`  KosSmart AI Server berjalan!`);
-  console.log(`  Buka di browser: http://localhost:${PORT}`);
-  console.log(`==================================================\n`);
-});
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, '127.0.0.1', () => {
+    loadState();
+    loadSettings();
+    console.log(`\n==================================================`);
+    console.log(`  KosSmart AI Server berjalan!`);
+    console.log(`  Buka di browser: http://localhost:${PORT}`);
+    console.log(`==================================================\n`);
+  });
+}
+
+module.exports = { handleRequest };

@@ -2,8 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const IS_VERCEL = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const BUNDLED_DATA_DIR = path.join(__dirname, '..', 'data');
+const DATA_DIR = IS_VERCEL ? '/tmp/kossmart-data' : BUNDLED_DATA_DIR;
+const UPLOADS_DIR = IS_VERCEL ? '/tmp/kossmart-uploads' : path.join(__dirname, '..', 'uploads');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');

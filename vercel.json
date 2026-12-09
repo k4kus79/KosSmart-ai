@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/uploads/(.*)", "destination": "/api/index.js" },
+    { "source": "/styles.css", "destination": "/frontend/styles.css" },
+    { "source": "/app.js", "destination": "/frontend/app.js" },
+    { "source": "/(.*)", "destination": "/frontend/index.html" }
+  ]
+}
