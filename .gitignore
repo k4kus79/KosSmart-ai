@@ -1,0 +1,11 @@
+# Rahasia & API Key (JANGAN PERNAH DI-UPLOAD KE GITHUB)
+backend/data/settings.json
+backend/data/sessions.json
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# System & Editor files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

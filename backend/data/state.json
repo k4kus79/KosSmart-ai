@@ -1,0 +1,510 @@
+{
+  "rooms": [
+    {
+      "id": "room-101",
+      "number": "101",
+      "floor": 1,
+      "type": "Executive AC",
+      "price": 2200000,
+      "status": "occupied",
+      "facilities": [
+        "AC",
+        "Kamar Mandi Dalam",
+        "WiFi 100Mbps",
+        "Kasur Queen",
+        "Meja Kerja"
+      ],
+      "smartLockStatus": "active",
+      "tenant": {
+        "name": "Andi Pratama",
+        "phone": "0812-3456-7890",
+        "checkInDate": "2026-06-01",
+        "dueDay": 5
+      }
+    },
+    {
+      "id": "room-102",
+      "number": "102",
+      "floor": 1,
+      "type": "Executive AC",
+      "price": 2200000,
+      "status": "available",
+      "facilities": [
+        "AC",
+        "Kamar Mandi Dalam",
+        "WiFi 100Mbps",
+        "Kasur Queen",
+        "Jendela Taman"
+      ],
+      "smartLockStatus": "active",
+      "tenant": null
+    },
+    {
+      "id": "room-104",
+      "number": "104",
+      "floor": 1,
+      "type": "Deluxe AC",
+      "price": 1850000,
+      "status": "occupied",
+      "facilities": [
+        "AC",
+        "Kamar Mandi Dalam",
+        "WiFi 100Mbps",
+        "Lemari Pakaian"
+      ],
+      "smartLockStatus": "active",
+      "tenant": {
+        "name": "Budi Santoso",
+        "phone": "0813-2211-4455",
+        "checkInDate": "2026-04-10",
+        "dueDay": 10
+      }
+    },
+    {
+      "id": "room-201",
+      "number": "201",
+      "floor": 2,
+      "type": "Executive AC",
+      "price": 2300000,
+      "status": "occupied",
+      "facilities": [
+        "AC",
+        "Kamar Mandi Dalam",
+        "Water Heater",
+        "Balkon",
+        "WiFi 100Mbps"
+      ],
+      "smartLockStatus": "active",
+      "tenant": {
+        "name": "Dina Kusuma",
+        "phone": "0856-9876-5432",
+        "checkInDate": "2026-02-15",
+        "dueDay": 15
+      }
+    },
+    {
+      "id": "room-202",
+      "number": "202",
+      "floor": 2,
+      "type": "Studio Premium",
+      "price": 2800000,
+      "status": "available",
+      "facilities": [
+        "AC",
+        "Smart TV",
+        "Kulkas Mini",
+        "Water Heater",
+        "Balkon Luas"
+      ],
+      "smartLockStatus": "active",
+      "tenant": null
+    },
+    {
+      "id": "room-305",
+      "number": "305",
+      "floor": 3,
+      "type": "Executive AC",
+      "price": 2200000,
+      "status": "occupied",
+      "facilities": [
+        "AC",
+        "Kamar Mandi Dalam",
+        "WiFi 100Mbps",
+        "Kasur Queen"
+      ],
+      "smartLockStatus": "active",
+      "tenant": {
+        "name": "Citra Lestari",
+        "phone": "0819-7788-3322",
+        "checkInDate": "2026-05-01",
+        "dueDay": 1
+      }
+    }
+  ],
+  "invoices": [
+    {
+      "id": "INV-202612-101",
+      "roomId": "room-101",
+      "roomNumber": "101",
+      "tenantName": "Andi Pratama",
+      "phone": "0812-3456-7890",
+      "period": "Desember 2026",
+      "amount": 2200000,
+      "dueDate": "2026-12-05",
+      "status": "paid",
+      "paidAt": "2026-12-05T06:12:14.174Z",
+      "paymentMethod": "QRIS Otomatis",
+      "reminderCount": 1
+    },
+    {
+      "id": "INV-202612-104",
+      "roomId": "room-104",
+      "roomNumber": "104",
+      "tenantName": "Budi Santoso",
+      "phone": "0813-2211-4455",
+      "period": "Desember 2026",
+      "amount": 1850000,
+      "dueDate": "2026-12-10",
+      "status": "pending",
+      "paidAt": null,
+      "paymentMethod": null,
+      "reminderCount": 1
+    },
+    {
+      "id": "INV-202612-201",
+      "roomId": "room-201",
+      "roomNumber": "201",
+      "tenantName": "Dina Kusuma",
+      "phone": "0856-9876-5432",
+      "period": "Desember 2026",
+      "amount": 2300000,
+      "dueDate": "2026-12-15",
+      "status": "paid",
+      "paidAt": "2026-12-06T04:12:14.174Z",
+      "paymentMethod": "Virtual Account BCA",
+      "reminderCount": 0
+    },
+    {
+      "id": "INV-202612-305",
+      "roomId": "room-305",
+      "roomNumber": "305",
+      "tenantName": "Citra Lestari",
+      "phone": "0819-7788-3322",
+      "period": "Desember 2026",
+      "amount": 2200000,
+      "dueDate": "2026-12-01",
+      "status": "overdue",
+      "paidAt": null,
+      "paymentMethod": null,
+      "reminderCount": 2
+    }
+  ],
+  "vendors": [
+    {
+      "id": "v-1",
+      "name": "Pak Slamet",
+      "specialty": "plumbing",
+      "label": "Tukang Ledeng & Pipa",
+      "phone": "0811-1122-3344",
+      "rating": 4.9
+    },
+    {
+      "id": "v-2",
+      "name": "Teknisi Jaya AC",
+      "specialty": "ac",
+      "label": "Servis & Cuci AC",
+      "phone": "0812-5566-7788",
+      "rating": 4.8
+    },
+    {
+      "id": "v-3",
+      "name": "Mas Riko Listrik",
+      "specialty": "electrical",
+      "label": "Kelistrikan & Lampu",
+      "phone": "0857-9900-1122",
+      "rating": 4.7
+    },
+    {
+      "id": "v-4",
+      "name": "Pak Hendra Bangunan",
+      "specialty": "general",
+      "label": "Perbaikan Umum & Pintu",
+      "phone": "0813-4433-2211",
+      "rating": 4.8
+    }
+  ],
+  "tickets": [
+    {
+      "id": "M-106",
+      "roomId": "room-305",
+      "roomNumber": "305",
+      "tenantName": "Citra Lestari",
+      "description": "Penghuni mengirim foto laporan kerusakan kamar via WhatsApp.",
+      "category": "general",
+      "severityScore": 45,
+      "urgency": "medium",
+      "aiSummary": "Terdapat retakan vertikal pada struktur dinding kamar yang perlu segera ditambal dan dicat ulang untuk mencegah pelebaran.",
+      "estimatedCost": "Rp 150.000 - Rp 350.000",
+      "assignedVendor": "Pak Hendra Bangunan",
+      "status": "assigned",
+      "photoUrl": "/uploads/ticket-1796708335753-26d135.png",
+      "analysisMode": "gemini-vision (gemini-3.5-flash-lite)",
+      "patternAlert": "Pola Terdeteksi (Memori Jangka Panjang): Kamar 305 sudah 3x melaporkan kerusakan kategori \"GENERAL\". Disarankan inspeksi menyeluruh / ganti komponen.",
+      "createdAt": "2026-12-08T05:38:56.989Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "M-105",
+      "roomId": "room-305",
+      "roomNumber": "305",
+      "tenantName": "Citra Lestari",
+      "description": "Penghuni mengirim foto laporan kerusakan kamar via WhatsApp.",
+      "category": "general",
+      "severityScore": 75,
+      "urgency": "high",
+      "aiSummary": "Kaca jendela kamar mengalami pecah parah dengan pola jaring laba-laba yang membahayakan keselamatan penghuni. Perlu segera diganti dengan panel kaca baru untuk mencegah risiko cedera.",
+      "estimatedCost": "Rp 250.000 - Rp 500.000",
+      "assignedVendor": "Pak Hendra Bangunan",
+      "status": "assigned",
+      "photoUrl": "/uploads/ticket-1796707864479-6efc3e.png",
+      "analysisMode": "gemini-vision (gemini-3.5-flash-lite)",
+      "patternAlert": "Pola Terdeteksi (Memori Jangka Panjang): Kamar 305 sudah 2x melaporkan kerusakan kategori \"GENERAL\". Disarankan inspeksi menyeluruh / ganti komponen.",
+      "createdAt": "2026-12-08T05:31:11.535Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "M-104",
+      "roomId": "room-305",
+      "roomNumber": "305",
+      "tenantName": "Citra Lestari",
+      "description": "tolong cek kondisi ini dong",
+      "category": "general",
+      "severityScore": 10,
+      "urgency": "low",
+      "aiSummary": "Gambar menampilkan antarmuka pengaturan aplikasi manajemen kos. Tidak ada kerusakan fisik atau masalah teknis yang dilaporkan.",
+      "estimatedCost": "Rp 0",
+      "assignedVendor": "Pak Hendra Bangunan",
+      "status": "assigned",
+      "photoUrl": "/uploads/ticket-1796707749391-1a927e.png",
+      "analysisMode": "gemini-vision (gemini-3.5-flash-lite)",
+      "patternAlert": null,
+      "createdAt": "2026-12-08T05:29:15.484Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "M-101",
+      "roomId": "room-201",
+      "roomNumber": "201",
+      "tenantName": "Dina Kusuma",
+      "description": "AC kamar tidak dingin dan keluar suara berisik saat malam hari.",
+      "category": "ac",
+      "severityScore": 68,
+      "urgency": "medium",
+      "aiSummary": "Filter AC kotor dan kemungkinan freon berkurang. Disarankan cuci AC + cek tekanan freon.",
+      "estimatedCost": "Rp 150.000 - Rp 250.000",
+      "assignedVendor": "Teknisi Jaya AC",
+      "status": "resolved",
+      "photoUrl": null,
+      "patternAlert": null,
+      "createdAt": "2026-10-23T09:12:14.174Z",
+      "resolvedAt": "2026-10-24T09:12:14.174Z"
+    },
+    {
+      "id": "M-102",
+      "roomId": "room-104",
+      "roomNumber": "104",
+      "tenantName": "Budi Santoso",
+      "description": "Pipa air di bawah wastafel kamar mandi bocor cukup deras, lantai mulai tergenang.",
+      "category": "plumbing",
+      "severityScore": 94,
+      "urgency": "emergency",
+      "aiSummary": "Kebocoran pipa aktif berisiko merusak lantai dan merembes ke kamar sebelah. Butuh penanganan segera.",
+      "estimatedCost": "Rp 200.000 - Rp 350.000",
+      "assignedVendor": "Pak Slamet",
+      "status": "in_progress",
+      "photoUrl": null,
+      "patternAlert": null,
+      "createdAt": "2026-12-07T05:12:14.174Z",
+      "resolvedAt": null
+    },
+    {
+      "id": "M-103",
+      "roomId": "room-201",
+      "roomNumber": "201",
+      "tenantName": "Dina Kusuma",
+      "description": "AC kamar 201 kembali tidak dingin dan meneteskan air ke dinding.",
+      "category": "ac",
+      "severityScore": 76,
+      "urgency": "high",
+      "aiSummary": "Saluran pembuangan AC tersumbat. Terdeteksi kerusakan berulang pada unit AC kamar 201 dalam 60 hari terakhir.",
+      "estimatedCost": "Rp 175.000 - Rp 400.000",
+      "assignedVendor": "Teknisi Jaya AC",
+      "status": "assigned",
+      "photoUrl": null,
+      "patternAlert": "Pola Terdeteksi (Memori Jangka Panjang): Kamar 201 sudah 2x mengalami kendala AC. Pertimbangkan servis besar atau penggantian unit.",
+      "createdAt": "2026-12-07T07:12:14.174Z",
+      "resolvedAt": null
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "kb-1",
+      "title": "Aturan Hewan Peliharaan",
+      "category": "House Rules",
+      "content": "Demi kenyamanan dan kebersihan bersama seluruh penghuni, hewan peliharaan (kucing, anjing, burung, dan sejenisnya) tidak diperkenankan dibawa atau dipelihara di dalam area kos.",
+      "updatedAt": "2026-11-27T09:12:14.174Z"
+    },
+    {
+      "id": "kb-2",
+      "title": "Tarif Listrik, Air & WiFi",
+      "category": "Fasilitas & Biaya",
+      "content": "Harga sewa sudah termasuk WiFi 100Mbps, air bersih, dan iuran kebersihan/sampah. Listrik menggunakan token prabayar masing-masing kamar (rata-rata pemakaian Rp 150.000 - Rp 250.000/bulan tergantung pemakaian AC).",
+      "updatedAt": "2026-11-27T09:12:14.174Z"
+    },
+    {
+      "id": "kb-3",
+      "title": "Jam Bertamu & Keamanan",
+      "category": "House Rules",
+      "content": "Akses gerbang 24 jam menggunakan Smart Lock pribadi. Tamu lawan jenis hanya diperbolehkan berkunjung di area ruang tamu bersama hingga pukul 22.00 WIB. Dilarang menginapkan tamu tanpa izin pengelola.",
+      "updatedAt": "2026-11-29T09:12:14.174Z"
+    },
+    {
+      "id": "kb-4",
+      "title": "Parkir Motor & Mobil",
+      "category": "Fasilitas & Biaya",
+      "content": "Tersedia parkir motor gratis dengan CCTV 24 jam untuk seluruh penghuni. Untuk parkir mobil tersedia slot terbatas dengan biaya tambahan Rp 200.000/bulan (wajib konfirmasi ketersediaan slot).",
+      "updatedAt": "2026-11-30T09:12:14.174Z"
+    },
+    {
+      "id": "kb-5",
+      "title": "Deposit & Sistem Pembayaran",
+      "category": "Pembayaran",
+      "content": "Pembayaran sewa dilakukan setiap bulan sesuai tanggal check-in melalui QRIS atau Virtual Account otomatis. Uang deposit sebesar Rp 500.000 dibayarkan saat awal masuk dan dikembalikan penuh saat check-out jika tidak ada kerusakan fasilitas.",
+      "updatedAt": "2026-12-02T09:12:14.174Z"
+    },
+    {
+      "id": "kb-6",
+      "title": "Jadwal Survei Lokasi",
+      "category": "Onboarding",
+      "content": "Calon penghuni dapat melakukan survei kamar setiap hari pukul 09.00 - 19.00 WIB. Cukup sebutkan nama, nomor WhatsApp, dan hari/jam yang diinginkan melalui chat ini untuk langsung dijadwalkan.",
+      "updatedAt": "2026-12-04T09:12:14.174Z"
+    }
+  ],
+  "surveys": [
+    {
+      "id": "SRV-001",
+      "name": "Raka Mahendra",
+      "phone": "0812-8899-1122",
+      "roomNumber": "102",
+      "scheduledFor": "Besok, 14:00 WIB",
+      "notes": "Tertarik kamar Executive AC lantai 1",
+      "status": "scheduled",
+      "createdAt": "2026-12-07T03:12:14.174Z"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "APR-001",
+      "type": "smartlock_restrict",
+      "agent": "Billing & Collection Agent",
+      "title": "Batasi Smart Lock Sementara — Kamar 305 (Citra Lestari)",
+      "reason": "Tagihan Desember 2026 (Rp 2.200.000) telah melewati jatuh tempo 6 hari dan sudah dikirim 2x pengingat WhatsApp.",
+      "targetId": "room-305",
+      "status": "pending",
+      "createdAt": "2026-12-07T08:12:14.174Z"
+    }
+  ],
+  "agentLogs": [
+    {
+      "id": "log-7ecf2db0",
+      "agent": "Inquiry Agent",
+      "level": "info",
+      "message": "Menjawab pertanyaan calon penyewa via Gemini AI + RAG (0 dokumen aturan dirujuk, 2 kamar tersedia).",
+      "createdAt": "2026-12-09T04:44:45.096Z"
+    },
+    {
+      "id": "log-bc99b2d0",
+      "agent": "Billing Agent",
+      "level": "info",
+      "message": "Penghuni Citra Lestari (Kamar 305) mengecek tagihan via WhatsApp. Link QRIS dikirim otomatis.",
+      "createdAt": "2026-12-08T05:48:14.588Z"
+    },
+    {
+      "id": "log-95d3352f",
+      "agent": "Maintenance Agent",
+      "level": "warning",
+      "message": "Tiket #M-106 (Kamar 305) dianalisis via gemini-vision (gemini-3.5-flash-lite): skor keparahan 45% (MEDIUM). Rekomendasi tukang: Pak Hendra Bangunan.",
+      "createdAt": "2026-12-08T05:38:56.989Z"
+    },
+    {
+      "id": "log-b8cf79d3",
+      "agent": "Inquiry Agent",
+      "level": "info",
+      "message": "Menjawab pertanyaan calon penyewa via Gemini AI + RAG (0 dokumen aturan dirujuk, 2 kamar tersedia).",
+      "createdAt": "2026-12-08T05:37:14.489Z"
+    },
+    {
+      "id": "log-b7af7cdb",
+      "agent": "Maintenance Agent",
+      "level": "warning",
+      "message": "Tiket #M-105 (Kamar 305) dianalisis via gemini-vision (gemini-3.5-flash-lite): skor keparahan 75% (HIGH). Rekomendasi tukang: Pak Hendra Bangunan.",
+      "createdAt": "2026-12-08T05:31:11.535Z"
+    },
+    {
+      "id": "log-8b53095f",
+      "agent": "Maintenance Agent",
+      "level": "warning",
+      "message": "Tiket #M-104 (Kamar 305) dianalisis via gemini-vision (gemini-3.5-flash-lite): skor keparahan 10% (LOW). Rekomendasi tukang: Pak Hendra Bangunan.",
+      "createdAt": "2026-12-08T05:29:15.484Z"
+    },
+    {
+      "id": "log-351d420a",
+      "agent": "Inquiry Agent",
+      "level": "info",
+      "message": "Menjawab pertanyaan calon penyewa via Gemini AI + RAG (0 dokumen aturan dirujuk, 2 kamar tersedia).",
+      "createdAt": "2026-12-08T05:27:21.255Z"
+    },
+    {
+      "id": "log-29d20681",
+      "agent": "Inquiry Agent",
+      "level": "info",
+      "message": "Menjawab pertanyaan calon penyewa via Gemini AI + RAG (0 dokumen aturan dirujuk, 2 kamar tersedia).",
+      "createdAt": "2026-12-08T05:26:34.124Z"
+    },
+    {
+      "id": "log-9c44a65c",
+      "agent": "Inquiry Agent",
+      "level": "info",
+      "message": "Menjawab pertanyaan calon penyewa via Gemini AI + RAG (2 dokumen aturan dirujuk, 2 kamar tersedia).",
+      "createdAt": "2026-12-08T05:25:14.524Z"
+    },
+    {
+      "id": "log-1",
+      "agent": "Orchestrator",
+      "level": "info",
+      "message": "Sistem Multi-Agen aktif. Memantau 6 kamar, 4 tagihan aktif, dan 2 tiket perbaikan berjalan.",
+      "createdAt": "2026-12-07T06:12:14.174Z"
+    },
+    {
+      "id": "log-2",
+      "agent": "Maintenance Agent",
+      "level": "warning",
+      "message": "Tiket #M-103 (Kamar 201): Pola kerusakan AC berulang terdeteksi dari Memori Jangka Panjang. Menugaskan Teknisi Jaya AC.",
+      "createdAt": "2026-12-07T07:12:14.174Z"
+    },
+    {
+      "id": "log-3",
+      "agent": "Billing Agent",
+      "level": "warning",
+      "message": "Kamar 305 (Citra Lestari) berstatus Overdue. Meminta persetujuan Pemilik (Approval Queue) sebelum membatasi Smart Lock.",
+      "createdAt": "2026-12-07T08:12:14.174Z"
+    }
+  ],
+  "revenueHistory": [
+    {
+      "month": "Jul",
+      "revenue": 9.8,
+      "occupancy": 78
+    },
+    {
+      "month": "Agu",
+      "revenue": 10.4,
+      "occupancy": 82
+    },
+    {
+      "month": "Sep",
+      "revenue": 11.1,
+      "occupancy": 85
+    },
+    {
+      "month": "Okt",
+      "revenue": 11.5,
+      "occupancy": 88
+    },
+    {
+      "month": "Nov",
+      "revenue": 12.1,
+      "occupancy": 91
+    }
+  ]
+}

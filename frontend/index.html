@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KosSmart AI — Manajemen Kos Multi-Agen Otonom</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Header Navigation -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchView('public')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+          <i class="fa-solid fa-building-user text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="header-kos-name" class="text-lg font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:to-indigo-400">KosSmart AI</span>
+            <span id="ai-mode-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Lokal Pintar
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Aplikasi Live • Backend + Multi-Agen AI</p>
+        </div>
+      </div>
+
+      <!-- View Switcher (3 Pintu Masuk Demo Bootcamp) -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold overflow-x-auto">
+        <button id="nav-public" onclick="switchView('public')" class="shrink-0 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-300 shadow-sm">
+          <i class="fa-solid fa-door-open"></i>
+          <span>Calon Penghuni</span>
+        </button>
+        <button id="nav-whatsapp" onclick="switchView('whatsapp')" class="shrink-0 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-emerald-600">
+          <i class="fa-brands fa-whatsapp text-emerald-500 text-sm"></i>
+          <span>WA Penghuni</span>
+        </button>
+        <button id="nav-dashboard" onclick="switchView('dashboard')" class="shrink-0 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-sky-600">
+          <i class="fa-solid fa-lock text-[11px]" id="nav-owner-lock-icon"></i>
+          <span>Dashboard Pemilik</span>
+          <span id="nav-approval-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="openSettingsQuick()" title="Pengaturan Gemini AI" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </button>
+        <button id="theme-toggle" title="Ganti Mode Terang/Gelap" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-moon dark:hidden"></i>
+          <i class="fa-solid fa-sun hidden dark:inline"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: PORTAL CALON PENGHUNI (PUBLIC + INQUIRY AI CHAT)  -->
+  <!-- ========================================================= -->
+  <main id="view-public" class="block pb-16">
+    <!-- Hero -->
+    <section class="relative overflow-hidden pt-10 pb-12 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-sky-50/90 to-slate-50 dark:from-sky-950/30 dark:to-slate-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Info & Live Available Rooms -->
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-semibold mb-3">
+                <i class="fa-solid fa-sparkles"></i> Resepsionis AI 24 Jam • Data Kamar Real-Time
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Cari & Booking Kamar di <span id="hero-kos-name" class="text-sky-600 dark:text-sky-400">KosSmart Residence</span>
+              </h1>
+              <p id="hero-kos-address" class="mt-2 text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-sky-500"></i> Memuat alamat...
+              </p>
+              <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Tanyakan apa saja ke <strong>Tenant Inquiry Agent</strong> di sebelah kanan—mulai dari kamar kosong, tarif listrik, aturan hewan peliharaan, hingga langsung membuat jadwal survei kamar.
+              </p>
+            </div>
+
+            <!-- Live Available Rooms Cards -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <i class="fa-solid fa-bed text-emerald-500"></i> Kamar Kosong Saat Ini
+                </h2>
+                <span id="public-available-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Memuat...</span>
+              </div>
+              <div id="public-rooms-grid" class="grid sm:grid-cols-2 gap-4">
+                <!-- Filled dynamically from /api/public/rooms -->
+              </div>
+            </div>
+
+            <!-- Quick Survey Booking Box -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-indigo-500"></i> Jadwalkan Survei Lokasi Langsung
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Data langsung masuk ke Dashboard Pemilik Kos & tercatat di log Agen.</p>
+              <form id="public-survey-form" onsubmit="handlePublicSurvey(event)" class="grid sm:grid-cols-2 gap-2.5 text-xs">
+                <input type="text" id="survey-name" required placeholder="Nama Lengkap Anda" class="bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
+                <input type="text" id="survey-phone" required placeholder="No. WhatsApp (0812...)" class="bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
+                <input type="text" id="survey-room" placeholder="Kamar diminati (misal: 102)" class="bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
+                <input type="text" id="survey-date" placeholder="Hari & Jam (misal: Besok 15:00)" class="bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
+                <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+                  <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Jadwal Survei
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Live Tenant Inquiry Agent Chat -->
+          <div class="lg:col-span-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-lg shadow-slate-200/50 dark:shadow-none flex flex-col h-[610px] overflow-hidden">
+              <!-- Chat Header -->
+              <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+                    <i class="fa-solid fa-headset"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">Tenant Inquiry Agent</h3>
+                    <p class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                      Tersambung ke Database Kamar & Memori Aturan Kos
+                    </p>
+                  </div>
+                </div>
+                <button onclick="resetChatSession()" title="Mulai Obrolan Baru" class="text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:bg-slate-100 transition">
+                  <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+                </button>
+              </div>
+
+              <!-- Quick Question Chips -->
+              <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                <span class="text-slate-400 shrink-0 mr-1">Coba tanya:</span>
+                <button onclick="sendQuickPrompt('Kamar apa saja yang masih kosong dan berapa harganya?')" class="shrink-0 px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 transition">Kamar kosong?</button>
+                <button onclick="sendQuickPrompt('Apakah boleh bawa hewan peliharaan seperti kucing?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">Boleh bawa hewan?</button>
+                <button onclick="sendQuickPrompt('Bagaimana tarif listrik, air, dan parkir?')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition">Listrik & Parkir?</button>
+                <button onclick="sendQuickPrompt('Saya Andi, 081299887766, mau survei Kamar 102 besok sore')" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition">Jadwalkan Survei</button>
+              </div>
+
+              <!-- Chat Messages -->
+              <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm"></div>
+
+              <!-- Chat Input -->
+              <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Ketik pertanyaan calon penghuni di sini..." class="flex-1 bg-slate-100 dark:bg-slate-800 border-0 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                <button id="chat-send-btn" type="submit" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+                  <span>Kirim</span>
+                  <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Summary -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Untuk Pemilik Kos</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Lihat Bagaimana 4 Agen AI Bekerja di Balik Layar</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola kamar, verifikasi tagihan, upload foto kerusakan untuk dibaca Vision AI, dan atur Aturan Kos langsung dari Dashboard Pemilik.</p>
+        </div>
+        <button onclick="switchView('dashboard')" class="shrink-0 px-6 py-3 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-semibold text-sm hover:opacity-90 transition shadow-md shadow-sky-500/20 flex items-center gap-2">
+          <i class="fa-solid fa-gauge-high"></i> Buka Dashboard Pemilik
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1B: SIMULASI WHATSAPP PENGHUNI (PHONE MOCKUP DEMO)   -->
+  <!-- ========================================================= -->
+  <main id="view-whatsapp" class="hidden pb-16 pt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Presenter Control Panel -->
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-2">
+              <i class="fa-brands fa-whatsapp"></i> Simulasi Dunia Nyata Penghuni Kos
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">Penghuni Cukup Pakai WhatsApp — Tanpa Install Aplikasi!</h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              Saat presentasi, tunjukkan bagaimana penghuni mengirim foto kerusakan atau membayar tagihan lewat WhatsApp, lalu langsung pindah ke <strong>Dashboard Pemilik</strong> untuk melihat semuanya tercatat otomatis!
+            </p>
+          </div>
+
+          <!-- Select Active Tenant Persona -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">1. Pilih Bertindak Sebagai Penghuni:</label>
+            <div id="wa-tenant-picker" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- 1-Click Bootcamp Demo Scenarios -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Tombol Skenario Demo Cepat (1-Klik):</label>
+            <div class="space-y-2 text-xs">
+              <button onclick="sendWaQuick('Cek tagihan kos saya bulan ini dong, mau bayar')" class="w-full text-left p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-900 transition">
+                <div class="font-bold text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-qrcode mr-1.5"></i>Skenario Billing: Cek & Bayar Tagihan QRIS</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Cocok dicoba pakai akun <strong>Citra Lestari (Kamar 305 - Telat Bayar)</strong></div>
+              </button>
+              <button onclick="sendWaQuick('Halo min, AC kamar saya tidak dingin lagi dan mulai menetes air nih')" class="w-full text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 border border-amber-200 dark:border-amber-900 transition">
+                <div class="font-bold text-amber-800 dark:text-amber-300"><i class="fa-solid fa-brain mr-1.5"></i>Skenario Memori AI: AC Rusak Berulang</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Cocok dicoba pakai akun <strong>Dina Kusuma (Kamar 201)</strong> — AI langsung sadar AC sudah 3x rusak!</div>
+              </button>
+              <button onclick="sendWaQuick('DARURAT! Pipa air kamar mandi jebol bocor deras banget, lantai sudah banjir!')" class="w-full text-left p-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 border border-rose-200 dark:border-rose-900 transition">
+                <div class="font-bold text-rose-800 dark:text-rose-300"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Skenario Darurat: Eskalasi ke Orchestrator</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Otomatis memunculkan permintaan izin darurat di <strong>Dashboard Pemilik</strong>!</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Realistic WhatsApp Phone Mockup -->
+        <div class="lg:col-span-7 flex justify-center">
+          <div class="w-full max-w-md rounded-[2.4rem] border-[10px] border-slate-900 dark:border-slate-700 bg-[#efeae2] dark:bg-slate-950 shadow-2xl overflow-hidden flex flex-col h-[640px]">
+            <!-- WhatsApp Top Bar -->
+            <div class="bg-[#075e54] text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">
+                  <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-sm leading-tight flex items-center gap-1.5">
+                    <span>KosSmart AI Official</span>
+                    <i class="fa-solid fa-circle-check text-emerald-300 text-xs"></i>
+                  </div>
+                  <div id="wa-active-persona-label" class="text-[11px] text-emerald-100">Terhubung sebagai Penghuni</div>
+                </div>
+              </div>
+              <button onclick="clearWaChat()" title="Bersihkan chat WA" class="text-white/80 hover:text-white text-xs px-2 py-1 rounded bg-white/10">
+                <i class="fa-solid fa-broom"></i>
+              </button>
+            </div>
+
+            <!-- WhatsApp Chat Stream -->
+            <div id="wa-chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs"></div>
+
+            <!-- Selected Photo Preview Strip -->
+            <div id="wa-photo-strip" class="hidden px-3 py-2 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <img id="wa-photo-thumb" class="w-10 h-10 rounded-lg object-cover border" alt="Lampiran foto">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">Foto kerusakan siap dikirim ke Vision AI</span>
+              </div>
+              <button onclick="clearWaPhoto()" class="text-rose-500 hover:text-rose-700 px-2 py-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- WhatsApp Input Bar -->
+            <form onsubmit="handleWaSubmit(event)" class="p-2.5 bg-[#f0f2f5] dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+              <label for="wa-photo-input" title="Lampirkan foto kerusakan" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 flex items-center justify-center cursor-pointer shadow-sm shrink-0">
+                <i class="fa-solid fa-camera"></i>
+              </label>
+              <input type="file" id="wa-photo-input" accept="image/*" class="hidden" onchange="handleWaPhotoSelected(event)">
+              <input type="text" id="wa-chat-input" placeholder="Ketik pesan WhatsApp..." class="flex-1 bg-white dark:bg-slate-800 rounded-full px-4 py-2 text-xs outline-none shadow-sm">
+              <button id="wa-send-btn" type="submit" class="w-9 h-9 rounded-full bg-[#00a884] hover:bg-[#008f6f] text-white flex items-center justify-center shadow-sm shrink-0 transition">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2A: LAYAR LOGIN PEMILIK KOS (ROLE PROTECTION)        -->
+  <!-- ========================================================= -->
+  <main id="view-owner-login" class="hidden py-16 px-4">
+    <div class="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-sky-500/20 mb-5">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div class="text-center mb-6">
+        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Masuk Dashboard Pemilik Kos</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Area khusus pengelola untuk memantau keuangan, izin Smart Lock, dan pengaturan AI.</p>
+      </div>
+      <form onsubmit="handleOwnerLogin(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-300">Kata Sandi Pemilik</label>
+          <input type="password" id="owner-login-password" required placeholder="Masukkan kata sandi..." class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+          <p class="text-[11px] text-slate-400 mt-1.5">Kata sandi demo bawaan: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold text-slate-600 dark:text-slate-300">kossmart2026</code></p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm shadow-md transition">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Buka Dashboard Pemilik
+        </button>
+        <button type="button" onclick="quickDemoLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">
+          <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Masuk Cepat 1-Klik (Untuk Demo Presentasi)
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: DASHBOARD PEMILIK KOS (OWNER ORCHESTRATION)       -->
+  <!-- ========================================================= -->
+  <main id="view-dashboard" class="hidden pb-16">
+    <!-- Sub-header & Tabs -->
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-4">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center justify-between w-full lg:w-auto gap-3 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Dashboard Pemilik Kos</h1>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">Terlindungi Login</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Semua perubahan tersimpan permanen di server lokal komputer Anda.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <a href="/api/reports/export-csv" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> <span>Excel</span>
+            </a>
+            <a href="/api/reports/print" target="_blank" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i> <span>Cetak PDF</span>
+            </a>
+            <button onclick="handleOwnerLogout()" title="Kunci & Keluar Dashboard" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-950 text-slate-600 dark:text-slate-300 hover:text-rose-600 font-semibold transition flex items-center gap-1">
+              <i class="fa-solid fa-right-from-bracket"></i> <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full lg:w-auto overflow-x-auto text-xs font-semibold">
+          <button onclick="switchDashTab('overview')" id="tab-btn-overview" class="dash-tab-btn shrink-0 px-3 py-2 rounded-lg transition bg-white dark:bg-slate-700 shadow text-sky-600 dark:text-sky-300">
+            <i class="fa-solid fa-gauge-high mr-1"></i> Ringkasan & Izin
+          </button>
+          <button onclick="switchDashTab('rooms')" id="tab-btn-rooms" class="dash-tab-btn shrink-0 px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-door-closed mr-1"></i> Kamar & Penghuni
+          </button>
+          <button onclick="switchDashTab('billing')" id="tab-btn-billing" class="dash-tab-btn shrink-0 px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-receipt mr-1"></i> Tagihan & Kasir AI
+          </button>
+          <button onclick="switchDashTab('maintenance')" id="tab-btn-maintenance" class="dash-tab-btn shrink-0 px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-screwdriver-wrench mr-1"></i> Kerusakan & Vision AI
+          </button>
+          <button onclick="switchDashTab('knowledge')" id="tab-btn-knowledge" class="dash-tab-btn shrink-0 px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-book-open mr-1"></i> Aturan Kos (RAG)
+          </button>
+          <button onclick="switchDashTab('settings')" id="tab-btn-settings" class="dash-tab-btn shrink-0 px-3 py-2 rounded-lg transition text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-gear mr-1"></i> Pengaturan AI
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+      <!-- TAB 1: OVERVIEW & ORCHESTRATOR -->
+      <section id="dash-panel-overview" class="dash-panel space-y-6">
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tingkat Hunian</p>
+            <h3 id="kpi-occupancy" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">-</h3>
+            <p id="kpi-occupancy-sub" class="text-xs text-emerald-600 mt-1.5">-</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Pendapatan Terkumpul</p>
+            <h3 id="kpi-revenue" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">-</h3>
+            <p id="kpi-revenue-sub" class="text-xs text-sky-600 mt-1.5">-</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Tiket Perbaikan Aktif</p>
+            <h3 id="kpi-tickets" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">-</h3>
+            <p id="kpi-tickets-sub" class="text-xs text-amber-600 mt-1.5">-</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Menunggu Izin Pemilik</p>
+            <h3 id="kpi-approvals" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">-</h3>
+            <p id="kpi-approvals-sub" class="text-xs text-slate-500 mt-1.5">Human-in-the-Loop Guardrail</p>
+          </div>
+        </div>
+
+        <!-- Approval Queue (Human-in-the-Loop) -->
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border-2 border-indigo-500/30 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-indigo-500"></i> Antrean Persetujuan Pemilik (Pengaman AI)
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Untuk aksi penting seperti mengunci Smart Lock atau panggil tukang darurat, AI selalu minta izin Anda dulu.</p>
+            </div>
+            <button onclick="runOrchestratorSync()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i> Sinkronisasi Orchestrator
+            </button>
+          </div>
+          <div id="approval-queue-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Chart & Agent Logs -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-4">Grafik Tren Pendapatan Bulanan (Juta Rp)</h3>
+            <div class="h-64"><canvas id="revenueChart"></canvas></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-wave-square text-sky-500"></i> Log Kerja Tim Agen AI
+            </h3>
+            <div id="agent-logs-list" class="space-y-2.5 text-xs overflow-y-auto max-h-64 pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Scheduled Surveys -->
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-emerald-500"></i> Jadwal Survei Calon Penghuni
+          </h3>
+          <div id="surveys-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ROOMS & TENANTS -->
+      <section id="dash-panel-rooms" class="dash-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daftar Kamar & Penghuni (State Memory)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Hijau = Kosong (otomatis ditawarkan ke calon penghuni), Biru = Terisi.</p>
+          </div>
+          <button onclick="openAddRoomModal()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+            <i class="fa-solid fa-plus"></i> Tambah Kamar Baru
+          </button>
+        </div>
+        <div id="rooms-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: BILLING & COLLECTION AGENT -->
+      <section id="dash-panel-billing" class="dash-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Kasir AI — Tagihan & Pembayaran Bulanan</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tandai lunas untuk mensimulasikan pembayaran QRIS/VA otomatis (Smart Lock otomatis terbuka lagi jika sebelumnya dikunci).</p>
+            </div>
+            <button onclick="runBillingCheck()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+              <i class="fa-solid fa-clock"></i> Jalankan Cek Jatuh Tempo AI
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-800 uppercase text-[11px] text-slate-500 dark:text-slate-400">
+                <tr>
+                  <th class="p-3 rounded-tl-xl">Kamar</th>
+                  <th class="p-3">Penghuni</th>
+                  <th class="p-3">Tagihan</th>
+                  <th class="p-3">Jatuh Tempo</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right rounded-tr-xl">Aksi Kasir AI</th>
+                </tr>
+              </thead>
+              <tbody id="billing-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MAINTENANCE & VISION AI -->
+      <section id="dash-panel-maintenance" class="dash-panel hidden space-y-6">
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Form Submit Damage Report + Photo Upload -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm h-fit">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-1">
+              <i class="fa-solid fa-camera text-amber-500"></i> Lapor Kerusakan Baru (Vision AI)
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Unggah foto kerusakan + cerita singkat. Agen Teknisi akan menilai tingkat keparahan, mengecek riwayat kamar, dan memilih tukang otomatis.</p>
+
+            <form id="ticket-form" onsubmit="handleTicketSubmit(event)" class="space-y-4 text-xs">
+              <div>
+                <label class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-300">Pilih Kamar</label>
+                <select id="ticket-room" required class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-sky-500"></select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-300">Keluhan Kerusakan</label>
+                <textarea id="ticket-desc" rows="3" required placeholder="Contoh: Pipa bawah wastafel bocor deras dan lantai mulai banjir, atau AC kamar 201 tidak dingin lagi..." class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-300">Foto Kerusakan (Opsional — untuk dibaca Vision AI)</label>
+                <label for="ticket-photo" id="photo-dropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-4 cursor-pointer hover:border-sky-500 transition bg-slate-50 dark:bg-slate-800/40">
+                  <img id="ticket-photo-preview" class="hidden max-h-40 rounded-xl mb-2 object-cover" alt="Preview foto kerusakan">
+                  <div id="ticket-photo-placeholder" class="text-center">
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-500 mb-1"></i>
+                    <p class="font-medium text-slate-600 dark:text-slate-300">Klik untuk pilih foto dari komputer/HP</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, atau WEBP</p>
+                  </div>
+                </label>
+                <input type="file" id="ticket-photo" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)">
+              </div>
+              <button id="ticket-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis AI & Buat Tiket Otomatis
+              </button>
+            </form>
+          </div>
+
+          <!-- Tickets List -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Daftar Tiket Perbaikan</h2>
+              <span id="tickets-count-badge" class="text-xs text-slate-500">-</span>
+            </div>
+            <div id="tickets-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: KNOWLEDGE BASE (HOUSE RULES & FAQ) -->
+      <section id="dash-panel-knowledge" class="dash-panel hidden space-y-6">
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm h-fit">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-brain text-indigo-500"></i> Ajari AI Aturan Baru
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Setiap aturan atau FAQ yang Anda tambahkan di sini <strong>langsung diingat</strong> oleh Resepsionis AI saat membalas calon penghuni.</p>
+            <form id="kb-form" onsubmit="handleKnowledgeSubmit(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">Judul Aturan / Topik</label>
+                <input type="text" id="kb-title" required placeholder="Misal: Jam Laundry & Dapur Bersama" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Kategori</label>
+                <select id="kb-category" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none">
+                  <option value="House Rules">House Rules</option>
+                  <option value="Fasilitas & Biaya">Fasilitas & Biaya</option>
+                  <option value="Pembayaran">Pembayaran</option>
+                  <option value="Onboarding">Onboarding</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Isi Penjelasan Lengkap</label>
+                <textarea id="kb-content" rows="4" required placeholder="Tulis aturan atau jawabannya dengan bahasa jelas..." class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+                <i class="fa-solid fa-plus mr-1"></i> Simpan ke Memori AI
+              </button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Dokumen Tersimpan di Memori Jangka Panjang</h2>
+            <div id="kb-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS & GEMINI AI KEY -->
+      <section id="dash-panel-settings" class="dash-panel hidden space-y-6">
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-sky-500"></i> Pengaturan Kos & Otak Gemini AI
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Tanpa API Key, aplikasi tetap berjalan lancar memakai <strong>Mode Lokal Pintar</strong>. Jika Anda tempel <strong>Gemini API Key</strong> gratis, Chat & Baca Foto Kerusakan langsung pakai AI Google sungguhan!</p>
+
+            <form id="settings-form" onsubmit="handleSettingsSave(event)" class="space-y-4 text-xs">
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold mb-1">Nama Kos</label>
+                  <input type="text" id="set-kos-name" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none">
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Nomor WA Pemilik</label>
+                  <input type="text" id="set-owner-phone" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none">
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Alamat Kos</label>
+                <input type="text" id="set-kos-address" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none">
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">Ganti Kata Sandi Dashboard Pemilik (Opsional)</label>
+                <input type="password" id="set-owner-password" placeholder="Kosongkan jika tidak ingin mengganti (default: kossmart2026)" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none">
+              </div>
+
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-semibold">Gemini API Key (Opsional)</label>
+                  <span id="set-key-status" class="text-[11px] font-semibold"></span>
+                </div>
+                <input type="password" id="set-gemini-key" placeholder="Tempel kunci API (misal AQ... atau AIza...) di sini" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none font-mono">
+                <p class="text-[11px] text-slate-400 mt-1">Kunci disimpan lokal hanya di komputer Anda (<code class="text-slate-500">backend/data/settings.json</code>).</p>
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">Model Gemini</label>
+                <select id="set-model" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 outline-none">
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Cepat & Mendukung Baca Foto — Disarankan)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Lama)</option>
+                </select>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+                </button>
+                <button type="button" onclick="testAiConnection()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+                  <i class="fa-solid fa-plug mr-1"></i> Tes Koneksi Gemini
+                </button>
+                <button type="button" onclick="clearGeminiKey()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold transition">
+                  Hapus API Key
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Help & Reset Card -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 rounded-2xl p-6 text-xs space-y-2.5">
+              <h3 class="font-bold text-sm text-sky-900 dark:text-sky-200 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info"></i> Cara Dapat Gemini API Key Gratis (2 Menit)
+              </h3>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <li>Buka <strong>aistudio.google.com</strong> lalu login pakai akun Google biasa.</li>
+                <li>Klik tombol <strong>"Get API key"</strong> di menu sebelah kiri.</li>
+                <li>Klik <strong>"Create key"</strong> lalu klik tombol <strong>Copy</strong> untuk menyalin seluruh kodenya (dimulai dari <code>AQ...</code> atau <code>AIza...</code>).</li>
+                <li>Tempel di kolom sebelah kiri lalu klik <strong>Simpan Pengaturan</strong> & <strong>Tes Koneksi Gemini</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-6 text-xs">
+              <h3 class="font-bold text-sm text-rose-600 dark:text-rose-400 mb-1">Reset Data Demo</h3>
+              <p class="text-slate-500 dark:text-slate-400 mb-4">Ingin mengulang presentasi dari awal? Tombol ini mengembalikan data kamar, tagihan, dan tiket ke kondisi contoh awal (API Key Anda tetap aman).</p>
+              <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Kembalikan Data Demo Awal
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="font-bold text-base text-slate-900 dark:text-white">Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-xs"></div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=2"></script>
+</body>
+</html>
